@@ -18,7 +18,7 @@ You don't need to install Python, Java or anything else.
 
 **Mac:** Double-click the file, drag the icon to **Applications** and open it from there. If macOS blocks it, go to **System Settings > Privacy & Security > Open Anyway**.
 
-The warning appears because the app is not signed with a paid certificate. The Windows version has not been tested on a real Windows computer yet. Please [report](https://github.com/salihakyuz/Convert2Gether/issues) any problem.
+Please [report](https://github.com/salihakyuz/Convert2Gether/issues) any problem.
 
 ## Usage
 
