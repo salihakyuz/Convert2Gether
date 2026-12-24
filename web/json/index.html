@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Sayfanın ağa çıkmasını tamamen engeller: dosya bilgisayardan ayrılmaz. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<title>JSON Görüntüleyici</title>
+<link rel="stylesheet" href="../ortak.css">
+<style>
+  :root { color-scheme: light dark; --bg:#fff; --fg:#1b2430; --dim:#667385; --line:#d9dfe7; --accent:#1d4f91; --key:#1d4f91; --str:#19703f; --num:#a34a00; --lit:#8a2f86; --err:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12171e; --fg:#dfe5ec; --dim:#93a0b0; --line:#2b3440; --accent:#8bb8f0; --key:#8bb8f0; --str:#86cf9f; --num:#f0ad72; --lit:#dc9bd8; --err:#ff9a91; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, sans-serif; }
+  header { position:sticky; top:0; z-index:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 16px; background:var(--bg); border-bottom:1px solid var(--line); }
+  button { font:inherit; color:var(--fg); background:none; border:1px solid var(--line); border-radius:6px; padding:5px 12px; cursor:pointer; }
+  button:hover:enabled { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, summary:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  #status { color:var(--dim); margin-left:4px; overflow-wrap:anywhere; }
+  #status.err { color:var(--err); }
+  main { padding:16px; font:13px/1.6 ui-monospace, Menlo, Consolas, monospace; min-height:calc(100vh - 94px); }
+  body.drag main { outline:2px dashed var(--accent); outline-offset:-8px; }
+  .empty { font:15px/1.6 system-ui, sans-serif; color:var(--dim); padding:18vh 0; text-align:center; }
+  .kids { margin-left:7px; padding-left:15px; border-left:1px solid var(--line); }
+  .leaf { padding-left:16px; }
+  summary { cursor:pointer; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:"▸"; display:inline-block; width:16px; color:var(--dim); }
+  details[open] > summary::before { content:"▾"; }
+  .leaf, summary { overflow-wrap:anywhere; }
+  .k { color:var(--key); } .s { color:var(--str); white-space:pre-wrap; } .n { color:var(--num); } .l { color:var(--lit); } .d { color:var(--dim); }
+  .more { margin:4px 0 4px 16px; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <button id="open">Dosya aç</button>
+  <button id="expand" disabled>Tümünü aç</button>
+  <button id="collapse" disabled>Tümünü kapat</button>
+  <button id="copy" disabled>Kopyala</button>
+  <button id="save" disabled>Düzenli halini indir</button>
+  <span id="status" role="status"></span>
+  <input id="file" type="file" accept=".json,.gz,.txt,application/json" hidden>
+</header>
+<main id="view"><div class="empty">JSON dosyasını buraya sürükle ya da “Dosya aç”a bas.<br>.json ve .json.gz açılır.</div></main>
+<script>
+const $ = id => document.getElementById(id);
+const PAGE = 200, MAX_OPEN = 5000;
+let text = '', name = '';
+
+class RawNum { constructor(s) { this.s = s; } } // JS'in yuvarlayacağı büyük sayılar için
+
+const status = (m, err) => { $('status').textContent = m; $('status').className = err ? 'err' : ''; };
+const span = (cls, t) => { const e = document.createElement('span'); e.className = cls; e.textContent = t; return e; };
+const size = b => b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+
+// Kaynak metni yeniden girintiler; değerlere hiç dokunmaz.
+function beautify(src) {
+  const re = /"[^"\\]*(?:\\.[^"\\]*)*"|[{}\[\],:]|[^\s{}\[\],:"]+/g, out = [];
+  let depth = 0, prev = '', m;
+  const nl = () => '\n' + '  '.repeat(depth);
+  while ((m = re.exec(src))) {
+    const t = m[0];
+    if (t === '}' || t === ']') { depth--; out.push(prev === '{' || prev === '[' ? t : nl() + t); }
+    else {
+      if (prev === '{' || prev === '[') out.push(nl());
+      if (t === '{' || t === '[') depth++;
+      out.push(t === ',' ? ',' + nl() : t === ':' ? ': ' : t);
+    }
+    prev = t;
+  }
+  return out.join('');
+}
+
+function node(key, v) {
+  const label = key === null ? [] : [span('k', typeof key === 'number' ? key : JSON.stringify(key)), ': '];
+  if (v === null || typeof v !== 'object' || v instanceof RawNum) {
+    const d = document.createElement('div'); d.className = 'leaf';
+    d.append(...label, v instanceof RawNum ? span('n', v.s) : typeof v === 'string' ? span('s', JSON.stringify(v)) : span(typeof v === 'number' ? 'n' : 'l', String(v)));
+    return d;
+  }
+  const arr = Array.isArray(v), keys = arr ? null : Object.keys(v), len = arr ? v.length : keys.length;
+  const det = document.createElement('details'), sum = document.createElement('summary');
+  sum.append(...label, span('d', arr ? `[ ${len} öğe ]` : `{ ${len} alan }`));
+  det.append(sum);
+  // Alt öğeler ancak açılınca, 200'erli çizilir; büyük dosyada sayfa donmaz.
+  det.fill = () => {
+    if (det.filled) return; det.filled = true;
+    const box = document.createElement('div'); box.className = 'kids'; det.append(box);
+    let i = 0;
+    const more = () => {
+      const end = Math.min(i + PAGE, len), f = document.createDocumentFragment();
+      for (; i < end; i++) f.append(arr ? node(i, v[i]) : node(keys[i], v[keys[i]]));
+      box.append(f);
+      if (i < len) {
+        const b = document.createElement('button'); b.className = 'more';
+        b.textContent = `Devamını göster (${len - i} kaldı)`;
+        b.onclick = () => { b.remove(); more(); };
+        box.append(b);
+      }
+    };
+    more();
+  };
+  det.addEventListener('toggle', () => det.open && det.fill());
+  return det;
+}
+
+async function load(file) {
+  if (!file) return;
+  status('Açılıyor…');
+  try {
+    const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
+    const gz = head[0] === 0x1f && head[1] === 0x8b;
+    const src = (await (gz ? new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))) : file).text()).replace(/^\uFEFF/, '');
+    const data = JSON.parse(src, (k, v, c) => typeof v === 'number' && c && c.source && String(v) !== c.source ? new RawNum(c.source) : v);
+    text = src; name = file.name.replace(/\.gz$/i, '').replace(/\.json$/i, '');
+    const root = node(null, data);
+    $('view').replaceChildren(root);
+    if (root.fill) { root.fill(); root.open = true; }
+    for (const id of ['expand', 'collapse', 'copy', 'save']) $(id).disabled = false;
+    status(`${file.name} · ${size(file.size)}${gz ? ' (açılmış hali ' + size(new Blob([src]).size) + ')' : ''}`);
+    scrollTo(0, 0);
+  } catch (e) {
+    status(`${file.name} açılamadı: ${e.message}`, true);
+  }
+}
+
+$('open').onclick = () => $('file').click();
+$('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+$('expand').onclick = () => {
+  const queue = [...$('view').querySelectorAll('details')]; let n = 0;
+  for (let i = 0; i < queue.length && n < MAX_OPEN; i++, n++) {
+    const d = queue[i], fresh = !d.filled;
+    d.fill(); d.open = true;
+    if (fresh) queue.push(...d.querySelectorAll(':scope > .kids > details'));
+  }
+  if (n < queue.length) status(`Dosya büyük: ilk ${MAX_OPEN} bölüm açıldı, kalanını tıklayarak açabilirsin.`);
+};
+$('collapse').onclick = () => $('view').querySelectorAll('details').forEach((d, i) => { d.open = i === 0; });
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(beautify(text)); status('Düzenli hali kopyalandı.'); }
+  catch { status('Kopyalanamadı. “Düzenli halini indir”i kullan.', true); }
+};
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([beautify(text)], { type: 'application/json' }));
+  a.download = name + '.duzenli.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drag'); });
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drag'); load(e.dataTransfer.files[0]); });
+</script>
+<script src="../moduller.js"></script>
+</body>
+</html>

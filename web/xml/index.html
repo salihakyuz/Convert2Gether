@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'self'; img-src data:">
+<title>XML / XSLT</title>
+<link rel="stylesheet" href="../lib/codemirror/codemirror.css">
+<link rel="stylesheet" href="../lib/codemirror/foldgutter.css">
+<link rel="stylesheet" href="../lib/codemirror/dialog.css">
+<link rel="stylesheet" href="../lib/codemirror/show-hint.css">
+<link rel="stylesheet" href="../ortak.css">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<div id="arac" role="toolbar" aria-label="Araçlar">
+  <button id="ekle">Dosya ekle</button>
+  <button id="yeni">Yeni</button>
+  <button id="kaydet" title="⌘S" disabled>Kaydet</button>
+  <button id="bicim" title="⇧⌘F" disabled>Biçimlendir</button>
+  <span class="ayrac"></span>
+  <label>XML <select id="xmlSec"></select></label>
+  <label>XSLT <select id="xsltSec"></select></label>
+  <label>Motor <select id="motor"><option value="saxon">Saxon (1.0–3.0)</option><option value="xsltproc">libxslt (1.0)</option></select></label>
+  <button id="donustur" class="ana" title="⌘↵">Dönüştür</button>
+  <label class="onay"><input type="checkbox" id="canli" checked> Yazarken güncelle</label>
+  <input type="file" id="dosya" multiple accept=".xml,.xslt,.xsl,.zip" hidden>
+</div>
+<div id="govde">
+  <aside id="sol">
+    <section><h2>Dosyalar</h2><ul id="dosyalar"></ul></section>
+    <section id="belge" hidden><h2>Belge</h2><dl id="ozet"></dl><p id="imza" hidden>İmzalı belge. İçeriği değişirse imza geçersiz olur.</p><div id="belgeIs"></div></section>
+    <section class="uzar"><h2>Yapı</h2><div id="yapi"></div></section>
+  </aside>
+  <div class="tutamak" data-yon="sol" role="separator" aria-orientation="vertical"></div>
+  <div id="orta">
+    <div id="sekmeler" role="tablist"></div>
+    <div id="editor"><p id="bos">XML, XSLT ya da zip dosyalarını buraya bırak.</p></div>
+    <div id="yol" title="İmlecin bulunduğu yer"></div>
+    <form id="xpath"><label for="xp">XPath</label><input id="xp" autocomplete="off" spellcheck="false" placeholder="//cbc:ID"><button>Bul</button></form>
+    <div id="mesajlar" role="log" hidden></div>
+  </div>
+  <div class="tutamak" data-yon="sag" role="separator" aria-orientation="vertical"></div>
+  <div id="sag">
+    <div class="ust">
+      <button id="gOn" aria-pressed="true">Önizleme</button><button id="gKaynak" aria-pressed="false">Çıktı kaynağı</button>
+      <span class="bosluk"></span><span id="sure"></span>
+      <button id="yazdir" title="PDF olarak kaydeder ve açar; oradan yazdırabilirsin" disabled>Yazdır / PDF</button><button id="indir" disabled>HTML indir</button>
+    </div>
+    <div id="onizleme"><p>Bir XML ve XSLT seçince sonuç burada görünür.</p><iframe id="cerceve" title="Dönüşüm sonucu" hidden></iframe></div>
+    <div id="cikti" hidden></div>
+  </div>
+</div>
+<div id="durum" role="status"></div>
+<dialog id="adSor"><form method="dialog"><label for="yeniAd">Dosya adı (.xslt ya da .xml)</label><input id="yeniAd" autocomplete="off" spellcheck="false"><div><button value="">Vazgeç</button><button value="tamam" class="ana">Oluştur</button></div></form></dialog>
+<script src="../moduller.js"></script>
+<script src="../lib/codemirror/codemirror.js"></script>
+<script src="../lib/codemirror/xml.js"></script>
+<script src="../lib/codemirror/foldcode.js"></script>
+<script src="../lib/codemirror/xml-fold.js"></script>
+<script src="../lib/codemirror/foldgutter.js"></script>
+<script src="../lib/codemirror/matchtags.js"></script>
+<script src="../lib/codemirror/closetag.js"></script>
+<script src="../lib/codemirror/dialog.js"></script>
+<script src="../lib/codemirror/searchcursor.js"></script>
+<script src="../lib/codemirror/search.js"></script>
+<script src="../lib/codemirror/jump-to-line.js"></script>
+<script src="../lib/codemirror/show-hint.js"></script>
+<script src="../lib/codemirror/xml-hint.js"></script>
+<script src="../lib/codemirror/active-line.js"></script>
+<script src="xmlarac.js"></script>
+<script src="uygulama.js"></script>
+</body>
+</html>

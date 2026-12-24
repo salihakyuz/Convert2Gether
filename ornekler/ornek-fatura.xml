@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+	<!-- Kurgusal örnek belge -->
+	<cbc:UBLVersionID>2.1</cbc:UBLVersionID>
+	<cbc:CustomizationID>TR1.2</cbc:CustomizationID>
+	<cbc:ProfileID>TEMELFATURA</cbc:ProfileID>
+	<cbc:ID>ORN2026000000001</cbc:ID>
+	<cbc:IssueDate>2026-01-15</cbc:IssueDate>
+	<cbc:InvoiceTypeCode>SATIS</cbc:InvoiceTypeCode>
+	<cbc:DocumentCurrencyCode>TRY</cbc:DocumentCurrencyCode>
+	<cac:AdditionalDocumentReference>
+		<cbc:ID>1</cbc:ID>
+		<cbc:IssueDate>2026-01-15</cbc:IssueDate>
+		<cac:Attachment>
+			<cbc:EmbeddedDocumentBinaryObject characterSetCode="UTF-8" encodingCode="Base64" filename="ORN2026000000001.xslt" mimeCode="application/xml">PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPCEtLSDDlnJuZWsgxZ9hYmxvbi4gUmVzbcOuIEfEsEIgxZ9hYmxvbnUgZGXEn2lsZGlyLiAtLT4KPHhzbDpzdHlsZXNoZWV0IHZlcnNpb249IjIuMCIKCXhtbG5zOnhzbD0iaHR0cDovL3d3dy53My5vcmcvMTk5OS9YU0wvVHJhbnNmb3JtIgoJeG1sbnM6aW52PSJ1cm46b2FzaXM6bmFtZXM6c3BlY2lmaWNhdGlvbjp1Ymw6c2NoZW1hOnhzZDpJbnZvaWNlLTIiCgl4bWxuczpjYWM9InVybjpvYXNpczpuYW1lczpzcGVjaWZpY2F0aW9uOnVibDpzY2hlbWE6eHNkOkNvbW1vbkFnZ3JlZ2F0ZUNvbXBvbmVudHMtMiIKCXhtbG5zOmNiYz0idXJuOm9hc2lzOm5hbWVzOnNwZWNpZmljYXRpb246dWJsOnNjaGVtYTp4c2Q6Q29tbW9uQmFzaWNDb21wb25lbnRzLTIiCglleGNsdWRlLXJlc3VsdC1wcmVmaXhlcz0iaW52IGNhYyBjYmMiPgoJPHhzbDpvdXRwdXQgbWV0aG9kPSJodG1sIiBlbmNvZGluZz0iVVRGLTgiLz4KCTx4c2w6ZGVjaW1hbC1mb3JtYXQgbmFtZT0idHIiIGRlY2ltYWwtc2VwYXJhdG9yPSIsIiBncm91cGluZy1zZXBhcmF0b3I9Ii4iLz4KCgk8eHNsOnRlbXBsYXRlIG1hdGNoPSIvaW52Okludm9pY2UiPgoJCTxodG1sPgoJCQk8aGVhZD4KCQkJCTx0aXRsZT5GYXR1cmEgPHhzbDp2YWx1ZS1vZiBzZWxlY3Q9ImNiYzpJRCIvPjwvdGl0bGU+CgkJCQk8c3R5bGU+CgkJCQkJYm9keSB7IGZvbnQ6IDE0cHggQXJpYWwsIHNhbnMtc2VyaWY7IG1hcmdpbjogMzJweDsgY29sb3I6ICMyMjI7IH0KCQkJCQl0YWJsZSB7IHdpZHRoOiAxMDAlOyBib3JkZXItY29sbGFwc2U6IGNvbGxhcHNlOyBtYXJnaW46IDI0cHggMDsgfQoJCQkJCXRoLCB0ZCB7IHBhZGRpbmc6IDdweDsgYm9yZGVyLWJvdHRvbTogMXB4IHNvbGlkICNjY2M7IHRleHQtYWxpZ246IGxlZnQ7IH0KCQkJCQkuc2F5aSB7IHRleHQtYWxpZ246IHJpZ2h0OyB9CgkJCQk8L3N0eWxlPgoJCQk8L2hlYWQ+CgkJCTxib2R5PgoJCQkJPGgxPsOWUk5FSyBGQVRVUkE8L2gxPgoJCQkJPHA+Tm86IDx4c2w6dmFsdWUtb2Ygc2VsZWN0PSJjYmM6SUQiLz4gwrcgVGFyaWg6IDx4c2w6dmFsdWUtb2Ygc2VsZWN0PSJmb3JtYXQtZGF0ZShjYmM6SXNzdWVEYXRlLCAnW0QwMV0uW00wMV0uW1kwMDAxXScpIi8+PC9wPgoJCQkJPHA+U2F0xLFjxLE6IDx4c2w6dmFsdWUtb2Ygc2VsZWN0PSJjYWM6QWNjb3VudGluZ1N1cHBsaWVyUGFydHkvY2FjOlBhcnR5L2NhYzpQYXJ0eU5hbWUvY2JjOk5hbWUiLz48L3A+CgkJCQk8cD5BbMSxY8SxOiA8eHNsOnZhbHVlLW9mIHNlbGVjdD0iY2FjOkFjY291bnRpbmdDdXN0b21lclBhcnR5L2NhYzpQYXJ0eS9jYWM6UGFydHlOYW1lL2NiYzpOYW1lIi8+PC9wPgoJCQkJPHRhYmxlPgoJCQkJCTx0cj48dGg+w5xyw7xuPC90aD48dGggY2xhc3M9InNheWkiPk1pa3RhcjwvdGg+PHRoIGNsYXNzPSJzYXlpIj5UdXRhcjwvdGg+PC90cj4KCQkJCQk8eHNsOmFwcGx5LXRlbXBsYXRlcyBzZWxlY3Q9ImNhYzpJbnZvaWNlTGluZSIvPgoJCQkJPC90YWJsZT4KCQkJCTxwIGNsYXNzPSJzYXlpIj48Yj7DlmRlbmVjZWs6IDx4c2w6dmFsdWUtb2Ygc2VsZWN0PSJmb3JtYXQtbnVtYmVyKGNhYzpMZWdhbE1vbmV0YXJ5VG90YWwvY2JjOlBheWFibGVBbW91bnQsICcjLiMjMCwwMCcsICd0cicpIi8+IFRMPC9iPjwvcD4KCQkJPC9ib2R5PgoJCTwvaHRtbD4KCTwveHNsOnRlbXBsYXRlPgoKCTx4c2w6dGVtcGxhdGUgbWF0Y2g9ImNhYzpJbnZvaWNlTGluZSI+CgkJPHRyPgoJCQk8dGQ+PHhzbDp2YWx1ZS1vZiBzZWxlY3Q9ImNhYzpJdGVtL2NiYzpOYW1lIi8+PC90ZD4KCQkJPHRkIGNsYXNzPSJzYXlpIj48eHNsOnZhbHVlLW9mIHNlbGVjdD0iY2JjOkludm9pY2VkUXVhbnRpdHkiLz48L3RkPgoJCQk8dGQgY2xhc3M9InNheWkiPjx4c2w6dmFsdWUtb2Ygc2VsZWN0PSJmb3JtYXQtbnVtYmVyKGNiYzpMaW5lRXh0ZW5zaW9uQW1vdW50LCAnIy4jIzAsMDAnLCAndHInKSIvPjwvdGQ+CgkJPC90cj4KCTwveHNsOnRlbXBsYXRlPgo8L3hzbDpzdHlsZXNoZWV0Pgo=</cbc:EmbeddedDocumentBinaryObject>
+		</cac:Attachment>
+	</cac:AdditionalDocumentReference>
+	<cac:AccountingSupplierParty>
+		<cac:Party>
+			<cac:PartyName>
+				<cbc:Name>Örnek Satıcı A.Ş.</cbc:Name>
+			</cac:PartyName>
+		</cac:Party>
+	</cac:AccountingSupplierParty>
+	<cac:AccountingCustomerParty>
+		<cac:Party>
+			<cac:PartyName>
+				<cbc:Name>Deneme Alıcı Ltd. Şti.</cbc:Name>
+			</cac:PartyName>
+		</cac:Party>
+	</cac:AccountingCustomerParty>
+	<cac:LegalMonetaryTotal>
+		<cbc:PayableAmount currencyID="TRY">1800.00</cbc:PayableAmount>
+	</cac:LegalMonetaryTotal>
+	<cac:InvoiceLine>
+		<cbc:ID>1</cbc:ID>
+		<cbc:InvoicedQuantity unitCode="C62">2</cbc:InvoicedQuantity>
+		<cbc:LineExtensionAmount currencyID="TRY">1000.00</cbc:LineExtensionAmount>
+		<cac:Item>
+			<cbc:Name>Kablosuz klavye</cbc:Name>
+		</cac:Item>
+	</cac:InvoiceLine>
+	<cac:InvoiceLine>
+		<cbc:ID>2</cbc:ID>
+		<cbc:InvoicedQuantity unitCode="C62">1</cbc:InvoicedQuantity>
+		<cbc:LineExtensionAmount currencyID="TRY">500.00</cbc:LineExtensionAmount>
+		<cac:Item>
+			<cbc:Name>USB çoğaltıcı</cbc:Name>
+		</cac:Item>
+	</cac:InvoiceLine>
+</Invoice>
