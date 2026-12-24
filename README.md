@@ -77,6 +77,12 @@ npm run win       # .exe in dist/
 
 Built with [Electron](https://www.electronjs.org), [SaxonC-HE](https://www.saxonica.com), [lxml / libxslt](https://lxml.de), [CodeMirror 5](https://codemirror.net/5/) and [fflate](https://github.com/101arrowz/fflate).
 
+## License
+
+[MIT](LICENSE). The bundled third-party components keep their own licenses.
+
+Ideas and bug reports are welcome in [Issues](https://github.com/salihakyuz/Convert2Gether/issues).
+
 ---
 
 ## Türkçe
@@ -111,3 +117,7 @@ Uyarının sebebi uygulamanın ücretli bir sertifikayla imzalı olmamasıdır. 
 Eklediğin dosyalar kullanıcı klasöründeki `Convert2Gether` klasörüne kopyalanır, **Kaydet** bu kopyaya yazar. Dönüşümü uygulamanın içindeki Saxon veya libxslt yapar. Uygulama internet bağlantısı kullanmaz ve port açmaz, belgelerin bilgisayarında kalır.
 
 Kaynaktan çalıştırmak için [Run from source](#run-from-source) bölümündeki komutları kullan.
+
+### Lisans
+
+[MIT](LICENSE): serbestçe kullanabilir, değiştirebilir ve dağıtabilirsin. Uygulamanın içindeki üçüncü taraf bileşenler kendi lisanslarıyla gelir.
