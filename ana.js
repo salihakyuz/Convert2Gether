@@ -3,12 +3,14 @@ const { app, BrowserWindow, Menu, dialog, nativeTheme, protocol, session, shell 
 const fs = require('node:fs');
 const path = require('node:path');
 const { arkaucOlustur } = require('./arkauc');
+const { cevir, dilBul } = require('./web/diller.js');
 
 const MAC = process.platform === 'darwin', WIN = process.platform === 'win32';
 const ADRES = 'c2g://app/';
 const KLASOR = process.env.C2G_KLASOR || path.join(app.getPath('home'), 'Convert2Gether');
 const motorKok = app.isPackaged ? path.join(process.resourcesPath, 'python') : path.join(__dirname, 'motor', `${MAC ? 'mac' : 'win'}-${process.arch}`);
-let pencere = null;
+let pencere = null, dil = 'en';
+const T = (...a) => cevir(dil, ...a);
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'c2g', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
@@ -26,21 +28,21 @@ const bas = (...idler) => () => pencere && pencere.webContents.executeJavaScript
 function menu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     ...(MAC ? [{ label: 'Convert2Gether', submenu: [
-      { role: 'about', label: 'Convert2Gether Hakkında' }, { type: 'separator' }, { role: 'hide', label: 'Gizle' }, { role: 'hideOthers', label: 'Diğerlerini Gizle' },
-      { role: 'unhide', label: 'Tümünü Göster' }, { type: 'separator' }, { role: 'quit', label: 'Convert2Gether’dan Çık' }] }] : []),
-    { label: 'Dosya', submenu: [
-      { label: 'Dosya Aç…', accelerator: 'CmdOrCtrl+O', click: bas('ekle', 'open') },
-      { label: 'Kaydet', click: bas('kaydet') },
+      { role: 'about', label: T('Convert2Gether Hakkında') }, { type: 'separator' }, { role: 'hide', label: T('Gizle') }, { role: 'hideOthers', label: T('Diğerlerini Gizle') },
+      { role: 'unhide', label: T('Tümünü Göster') }, { type: 'separator' }, { role: 'quit', label: T('Convert2Gether’dan Çık') }] }] : []),
+    { label: T('Dosya'), submenu: [
+      { label: T('Dosya Aç…'), accelerator: 'CmdOrCtrl+O', click: bas('ekle', 'open') },
+      { label: T('Kaydet'), click: bas('kaydet') },
       { type: 'separator' },
-      { label: 'Dosya Klasörünü Göster', click: () => shell.openPath(KLASOR) },
+      { label: T('Dosya Klasörünü Göster'), click: () => shell.openPath(KLASOR) },
       { type: 'separator' },
-      MAC ? { role: 'close', label: 'Pencereyi Kapat' } : { role: 'quit', label: 'Çık' }] },
-    { label: 'Düzen', submenu: [
-      { role: 'undo', label: 'Geri Al' }, { role: 'redo', label: 'Yinele' }, { type: 'separator' },
-      { role: 'cut', label: 'Kes' }, { role: 'copy', label: 'Kopyala' }, { role: 'paste', label: 'Yapıştır' }, { role: 'selectAll', label: 'Tümünü Seç' }] },
-    { label: 'Görünüm', submenu: [
-      { role: 'zoomIn', label: 'Yakınlaştır' }, { role: 'zoomOut', label: 'Uzaklaştır' }, { role: 'resetZoom', label: 'Gerçek Boyut' }, { type: 'separator' },
-      { role: 'togglefullscreen', label: 'Tam Ekran' }] },
+      MAC ? { role: 'close', label: T('Pencereyi Kapat') } : { role: 'quit', label: T('Çık') }] },
+    { label: T('Düzen'), submenu: [
+      { role: 'undo', label: T('Geri Al') }, { role: 'redo', label: T('Yinele') }, { type: 'separator' },
+      { role: 'cut', label: T('Kes') }, { role: 'copy', label: T('Kopyala') }, { role: 'paste', label: T('Yapıştır') }, { role: 'selectAll', label: T('Tümünü Seç') }] },
+    { label: T('Görünüm'), submenu: [
+      { role: 'zoomIn', label: T('Yakınlaştır') }, { role: 'zoomOut', label: T('Uzaklaştır') }, { role: 'resetZoom', label: T('Gerçek Boyut') }, { type: 'separator' },
+      { role: 'togglefullscreen', label: T('Tam Ekran') }] },
   ]));
 }
 
@@ -79,24 +81,26 @@ function pencereAc() {
   w.on('will-navigate', e => { if (!e.url.startsWith(ADRES)) e.preventDefault(); });
   // Kaydedilmemiş değişiklik varken pencere kapanır ya da modül değişirse sorar.
   w.on('will-prevent-unload', e => {
-    const sec = dialog.showMessageBoxSync(pencere, { type: 'warning', message: 'Kaydedilmemiş değişiklikler var.', detail: 'Devam edersen kaybolurlar.', buttons: ['Vazgeç', 'Kaydetmeden devam et'], defaultId: 0, cancelId: 0 });
+    const sec = dialog.showMessageBoxSync(pencere, { type: 'warning', message: T('Kaydedilmemiş değişiklikler var.'), detail: T('Devam edersen kaybolurlar.'), buttons: [T('Vazgeç'), T('Kaydetmeden devam et')], defaultId: 0, cancelId: 0 });
     if (sec === 1) e.preventDefault();
   });
   pencere.on('page-title-updated', e => e.preventDefault());
   pencere.on('closed', () => { pencere = null; });
-  pencere.loadURL(ADRES + 'xml/');
+  pencere.loadURL(`${ADRES}xml/?dil=${dil}`);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (pencere) { if (pencere.isMinimized()) pencere.restore(); pencere.focus(); } });
   app.whenReady().then(() => {
-    try { klasoruHazirla(); } catch (e) { dialog.showErrorBox('Dosya klasörü oluşturulamadı', `${KLASOR}\n${e.message}`); return app.quit(); }
+    dil = dilBul(app.getPreferredSystemLanguages());
+    try { klasoruHazirla(); } catch (e) { dialog.showErrorBox(T('Dosya klasörü oluşturulamadı'), `${KLASOR}\n${e.message}`); return app.quit(); }
     protocol.handle('c2g', arkaucOlustur({
       web: path.join(__dirname, 'web'), dosyalar: KLASOR,
       python: WIN ? path.join(motorKok, 'python.exe') : path.join(motorKok, 'bin', 'python3.13'),
       betik: path.join(app.isPackaged ? process.resourcesPath : __dirname, 'donustur.py'),
       copeAt: yol => shell.trashItem(yol), pdfKaydet,
+      dilSecildi: d => { if (d !== dil) { dil = d; menu(); } },
     }));
     // Yalnızca panoya yazmaya izin var (JSON modülündeki Kopyala).
     session.defaultSession.setPermissionRequestHandler((w, izin, geri) => geri(izin === 'clipboard-sanitized-write'));

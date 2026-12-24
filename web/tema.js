@@ -1,5 +1,5 @@
 // Seçili temayı sayfa çizilmeden önce uygular (her sayfanın <head> bölümünde yüklenir). Renkler ortak.css'te.
-const TEMALAR = { acik: 'Açık', koyu: 'Koyu', mor: 'Mor', kahverengi: 'Kahverengi' };
+const TEMALAR = { acik: 'Açık', koyu: 'Koyu', 'acik-mor': 'Açık mor', mor: 'Koyu mor', 'acik-kahverengi': 'Açık kahverengi', kahverengi: 'Koyu kahverengi' };
 const tema = {
   simdiki() {
     let t; try { t = localStorage.getItem('tema'); } catch {}

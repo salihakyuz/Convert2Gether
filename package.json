@@ -1,8 +1,8 @@
 {
   "name": "convert2gether",
   "productName": "Convert2Gether",
-  "version": "1.0.1",
-  "description": "JSON ve UBL XML/XSLT araçları",
+  "version": "1.0.2",
+  "description": "Desktop app to open, edit and preview UBL e-invoice XML/XSLT and JSON files",
   "author": "Convert2Gether",
   "private": true,
   "main": "ana.js",
@@ -37,7 +37,11 @@
     "electronLanguages": [
       "tr",
       "en",
-      "en-US"
+      "en-US",
+      "es",
+      "hi",
+      "zh-CN",
+      "zh_CN"
     ],
     "electronFuses": {
       "runAsNode": false,

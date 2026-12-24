@@ -1,6 +1,7 @@
 // XML metin araçları. DOM kullanmaz; kaynak metindeki konumları korur. Tarayıcıda window.XmlArac, Node'da require ile gelir.
 (function (kok) {
 'use strict';
+const cev = (m, ad) => typeof T === 'function' ? T(m, ad) : m.replace('{0}', ad); // T: dil.js
 
 // Metni parçalara ayırır: {t: metin|ac|kapa|tek|yorum|cdata|pi|doctype, s, e, ad}
 function parcala(x) {
@@ -41,13 +42,13 @@ function agac(x) {
       if (p.t === 'ac') u = el;
     } else if (p.t === 'kapa') {
       let h = u; while (h.ust && h.ad !== p.ad) h = h.ust;
-      if (!h.ust) { hata = hata || `</${p.ad}> için açılış etiketi yok`; continue; }
-      if (h !== u) hata = hata || `<${u.ad}> kapatılmamış`;
+      if (!h.ust) { hata = hata || cev('</{0}> için açılış etiketi yok', p.ad); continue; }
+      if (h !== u) hata = hata || cev('<{0}> kapatılmamış', u.ad);
       for (let k = u; k !== h; k = k.ust) k.icSon = k.e = p.s;
       h.icSon = p.s; h.e = p.e; u = h.ust;
     } else u.cocuk.push(p);
   }
-  if (u !== kok) { hata = hata || `<${u.ad}> kapatılmamış`; for (; u !== kok; u = u.ust) u.icSon = u.e = x.length; }
+  if (u !== kok) { hata = hata || cev('<{0}> kapatılmamış', u.ad); for (; u !== kok; u = u.ust) u.icSon = u.e = x.length; }
   return { kok, elemanlar, hata };
 }
 

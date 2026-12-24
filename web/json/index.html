@@ -3,11 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Sayfanın ağa çıkmasını tamamen engeller: dosya bilgisayardan ayrılmaz. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<!-- Sayfanın internete çıkmasını engeller: dosya bilgisayardan ayrılmaz. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'">
 <title>JSON Görüntüleyici</title>
 <link rel="stylesheet" href="../ortak.css">
 <script src="../tema.js"></script>
+<script src="../diller.js"></script>
+<script src="../dil.js"></script>
 <style>
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, sans-serif; }
@@ -72,6 +74,15 @@ function beautify(src) {
   return out.join('');
 }
 
+const sayac = (arr, len) => { const e = span('d', ''); e.dizi = arr; e.boy = len; sayacYaz(e); return e; };
+const sayacYaz = e => { e.textContent = T(e.dizi ? '[ {0} öğe ]' : '{ {0} alan }', e.boy); };
+addEventListener('dil', () => {
+  document.querySelectorAll('summary > .d').forEach(sayacYaz);
+  document.querySelectorAll('.more').forEach(b => { b.textContent = T('Devamını göster ({0} kaldı)', b.kalan); });
+  if (bilgi) status(bilgi()); else status('');
+});
+let bilgi = null; // açık dosyanın adı ve boyutu
+
 function node(key, v) {
   const label = key === null ? [] : [span('k', typeof key === 'number' ? key : JSON.stringify(key)), ': '];
   if (v === null || typeof v !== 'object' || v instanceof RawNum) {
@@ -81,7 +92,7 @@ function node(key, v) {
   }
   const arr = Array.isArray(v), keys = arr ? null : Object.keys(v), len = arr ? v.length : keys.length;
   const det = document.createElement('details'), sum = document.createElement('summary');
-  sum.append(...label, span('d', arr ? `[ ${len} öğe ]` : `{ ${len} alan }`));
+  sum.append(...label, sayac(arr, len));
   det.append(sum);
   // Alt öğeler ancak açılınca, 200'erli çizilir; büyük dosyada sayfa donmaz.
   det.fill = () => {
@@ -94,7 +105,7 @@ function node(key, v) {
       box.append(f);
       if (i < len) {
         const b = document.createElement('button'); b.className = 'more';
-        b.textContent = `Devamını göster (${len - i} kaldı)`;
+        b.kalan = len - i; b.textContent = T('Devamını göster ({0} kaldı)', b.kalan);
         b.onclick = () => { b.remove(); more(); };
         box.append(b);
       }
@@ -107,7 +118,7 @@ function node(key, v) {
 
 async function load(file) {
   if (!file) return;
-  status('Açılıyor…');
+  status(T('Açılıyor…'));
   try {
     const head = new Uint8Array(await file.slice(0, 2).arrayBuffer());
     const gz = head[0] === 0x1f && head[1] === 0x8b;
@@ -118,10 +129,11 @@ async function load(file) {
     $('view').replaceChildren(root);
     if (root.fill) { root.fill(); root.open = true; }
     for (const id of ['expand', 'collapse', 'copy', 'save']) $(id).disabled = false;
-    status(`${file.name} · ${size(file.size)}${gz ? ' (açılmış hali ' + size(new Blob([src]).size) + ')' : ''}`);
+    bilgi = () => `${file.name} · ${size(file.size)}${gz ? ' ' + T('(açılmış hali {0})', size(new Blob([src]).size)) : ''}`;
+    status(bilgi());
     scrollTo(0, 0);
   } catch (e) {
-    status(`${file.name} açılamadı: ${e.message}`, true);
+    status(T('{0} açılamadı: {1}', file.name, e.message), true);
   }
 }
 
@@ -134,17 +146,17 @@ $('expand').onclick = () => {
     d.fill(); d.open = true;
     if (fresh) queue.push(...d.querySelectorAll(':scope > .kids > details'));
   }
-  if (n < queue.length) status(`Dosya büyük: ilk ${MAX_OPEN} bölüm açıldı, kalanını tıklayarak açabilirsin.`);
+  if (n < queue.length) status(T('Dosya büyük: ilk {0} bölüm açıldı, kalanını tıklayarak açabilirsin.', MAX_OPEN));
 };
 $('collapse').onclick = () => $('view').querySelectorAll('details').forEach((d, i) => { d.open = i === 0; });
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(beautify(text)); status('Düzenli hali kopyalandı.'); }
-  catch { status('Kopyalanamadı. “Düzenli halini indir”i kullan.', true); }
+  try { await navigator.clipboard.writeText(beautify(text)); status(T('Düzenli hali kopyalandı.')); }
+  catch { status(T('Kopyalanamadı. “Düzenli halini indir”i kullan.'), true); }
 };
 $('save').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([beautify(text)], { type: 'application/json' }));
-  a.download = name + '.duzenli.json'; a.click();
+  a.download = name + '.' + T('duzenli') + '.json'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 };
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drag'); });

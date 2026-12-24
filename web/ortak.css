@@ -1,7 +1,9 @@
 /* Temalar. Yeni tema: buraya bir satır, tema.js içindeki TEMALAR listesine bir satır. */
 :root, [data-tema=acik] { color-scheme:light; --bg:#fff; --bg2:#f5f7fa; --fg:#1b2430; --dim:#5f6c7d; --line:#d9dfe7; --accent:#1d4f91; --onacc:#fff; --sec:#dde8f6; --key:#1d4f91; --str:#19703f; --num:#a34a00; --lit:#8a2f86; --err:#b3261e; --errbg:#fbe4e2; }
 [data-tema=koyu] { color-scheme:dark; --bg:#12171e; --bg2:#181f28; --fg:#dfe5ec; --dim:#93a0b0; --line:#2b3440; --accent:#8bb8f0; --onacc:#0f1720; --sec:#24364d; --key:#8bb8f0; --str:#86cf9f; --num:#f0ad72; --lit:#dc9bd8; --err:#ff9a91; --errbg:#472523; }
+[data-tema=acik-mor] { color-scheme:light; --bg:#faf7ff; --bg2:#f1eafc; --fg:#2a1f3d; --dim:#66577f; --line:#dacdf0; --accent:#6b3fc0; --onacc:#fff; --sec:#e4d7fa; --key:#5f35ad; --str:#19683b; --num:#994400; --lit:#97256a; --err:#ad2119; --errbg:#fbdfe6; }
 [data-tema=mor] { color-scheme:dark; --bg:#1d1530; --bg2:#261c3e; --fg:#ebe5f7; --dim:#ab9dc9; --line:#3f3160; --accent:#bd9bff; --onacc:#1d1530; --sec:#443070; --key:#c6a8ff; --str:#8fd6b0; --num:#f5b27d; --lit:#f29ad0; --err:#ff9d9d; --errbg:#552440; }
+[data-tema=acik-kahverengi] { color-scheme:light; --bg:#fcf8f2; --bg2:#f4ebdf; --fg:#33251a; --dim:#6e5945; --line:#e2d2be; --accent:#85501f; --onacc:#fff; --sec:#efdfca; --key:#7a481d; --str:#3b661b; --num:#994208; --lit:#8c3550; --err:#ad2119; --errbg:#f9dcd2; }
 [data-tema=kahverengi] { color-scheme:dark; --bg:#261b14; --bg2:#30231a; --fg:#f2e8dc; --dim:#bba590; --line:#4d3a2c; --accent:#e0a870; --onacc:#261b14; --sec:#573d29; --key:#e9b782; --str:#b5cd8a; --num:#f0c860; --lit:#e8a5b0; --err:#ff9f8c; --errbg:#5c2a20; }
 :root { accent-color:var(--accent); }
 .moduller { display:flex; gap:4px; height:38px; padding:0 12px; align-items:stretch; border-bottom:1px solid var(--line); background:var(--bg); font:14px system-ui, sans-serif; }
@@ -9,13 +11,15 @@
 .moduller a:hover { color:var(--fg); }
 .moduller a[aria-current] { color:var(--fg); border-color:var(--accent); }
 .moduller a:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
-.moduller button { font:inherit; font-size:13px; color:var(--fg); background:none; border:1px solid var(--line); border-radius:5px; cursor:pointer; }
+.moduller button { font:inherit; font-size:13px; color:var(--fg); background:none; border:1px solid var(--line); border-radius:5px; cursor:pointer; white-space:nowrap; }
 .moduller button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
-#temaDugme { display:flex; align-items:center; gap:7px; margin:auto 0 auto auto; padding:3px 10px; }
-#temaDugme:hover { border-color:var(--accent); }
-#temaDugme::after { content:"▾"; color:var(--dim); }
+.secici { display:flex; align-items:center; gap:7px; margin:auto 0; padding:3px 10px; }
+.secici:hover { border-color:var(--accent); }
+.secici::after { content:"▾"; color:var(--dim); }
+#dilDugme { margin-left:auto; }
+.kure { display:flex; color:var(--dim); }
 .renk { width:14px; height:14px; flex:none; border-radius:50%; border:1px solid var(--dim); background:linear-gradient(135deg, var(--bg) 50%, var(--accent) 50%); }
-#temaMenu { position:fixed; inset:36px 12px auto auto; margin:0; padding:4px; min-width:160px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:7px; box-shadow:0 6px 20px rgb(0 0 0 / .25); }
-#temaMenu button { display:flex; align-items:center; gap:9px; width:100%; padding:6px 9px; border:0; }
-#temaMenu button:hover, #temaMenu button:focus-visible { background:var(--sec); }
-#temaMenu [aria-checked=true]::after { content:"✓"; margin-left:auto; }
+.secimler { position:fixed; inset:anchor(bottom) anchor(right) auto auto; margin:5px 0 0; padding:4px; min-width:160px; background:var(--bg); color:var(--fg); border:1px solid var(--line); border-radius:7px; box-shadow:0 6px 20px rgb(0 0 0 / .25); }
+.secimler button { display:flex; align-items:center; gap:9px; width:100%; padding:6px 9px; border:0; }
+.secimler button:hover, .secimler button:focus-visible { background:var(--sec); }
+.secimler [aria-checked=true]::after { content:"✓"; margin-left:auto; padding-left:12px; }

@@ -6,6 +6,7 @@ const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const { unzipSync } = require('fflate');
+const { DILLER, cevir } = require('./web/diller.js');
 
 const UZANTILAR = new Set(['.xml', '.xslt', '.xsl']);
 const MAX_GOVDE = 60 * 1024 * 1024;
@@ -19,13 +20,13 @@ if(e.data&&e.data.y!==undefined)scrollTo(e.data.x,e.data.y)});
 addEventListener('scroll',()=>parent.postMessage({kaydirma:{x:scrollX,y:scrollY}},'*'),{passive:true})})()</script>`;
 const TURLER = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript' };
 
-class Hata extends Error { constructor(kod, mesaj) { super(mesaj); this.kod = kod; } }
+class Hata extends Error { constructor(kod, mesaj, ...deger) { super(mesaj); this.kod = kod; this.deger = deger; } }
 
 function temizAd(ad) {
   ad = ad.split(/[\\/]/).pop().replace(/[\x00-\x1f:*?"<>|]/g, '_').trim().replace(/^\.+/, '');
   if (/^(con|prn|aux|nul|com\d|lpt\d)\./i.test(ad)) ad = '_' + ad; // Windows'ta ayrılmış adlar
   if (!ad || Buffer.byteLength(ad) > 200) throw new Hata(400, 'Geçersiz dosya adı');
-  if (!UZANTILAR.has(path.extname(ad).toLowerCase())) throw new Hata(400, `${ad}: yalnızca .xml, .xslt ve .xsl açılır`);
+  if (!UZANTILAR.has(path.extname(ad).toLowerCase())) throw new Hata(400, '{0}: yalnızca .xml, .xslt ve .xsl açılır', ad);
   return ad;
 }
 
@@ -51,7 +52,7 @@ function hatalariAyikla(metin, klasor, adlar) {
   return kayitlar.slice(0, 200);
 }
 
-function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
+function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet, dilSecildi }) {
   const onizlemeler = new Map(); // id -> html; yalnızca son 20 tanesi tutulur
   const yolu = ad => path.join(dosyalar, ad);
   const varMi = y => fs.access(y).then(() => true, () => false);
@@ -78,7 +79,7 @@ function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
         if (toplam > 4 * MAX_GOVDE || ++sayi > 500) throw new Hata(413, 'Zip çok büyük');
         return true;
       } });
-    } catch (e) { throw e instanceof Hata ? e : new Hata(400, 'Zip açılamadı: ' + e.message); }
+    } catch (e) { throw e instanceof Hata ? e : new Hata(400, 'Zip açılamadı: {0}', e.message); }
     const eklenen = [];
     for (const [ad, bayt] of Object.entries(icerik)) eklenen.push(await yeniYaz(ad, bayt));
     if (!eklenen.length) throw new Hata(400, 'Zip içinde XML veya XSLT yok');
@@ -93,12 +94,12 @@ function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
       s.on('error', () => { clearTimeout(t); hata(new Hata(500, 'XSLT motoru başlatılamadı. Uygulamayı yeniden kurmayı dene.')); });
       s.on('close', kod => {
         clearTimeout(t);
-        if (sure) hata(new Hata(400, `Dönüşüm ${ZAMAN_ASIMI} saniyede bitmedi, durduruldu. Şablonda sonsuz döngü olabilir.`));
+        if (sure) hata(new Hata(400, 'Dönüşüm {0} saniyede bitmedi, durduruldu. Şablonda sonsuz döngü olabilir.', ZAMAN_ASIMI));
         else tamam({ kod, stderr: Buffer.concat(parcalar).toString('utf8') });
       });
     });
   }
-  async function donustur({ xml, xslt, motor }) {
+  async function donustur({ xml, xslt, motor }, dil) {
     const klasor = await fs.mkdtemp(path.join(await fs.realpath(os.tmpdir()), 'c2')); // 8 karakter: Windows kısa yolunda aynı kalır
     try {
       const adlar = { 'belge.xml': temizAd(xml.ad), 'sablon.xslt': temizAd(xslt.ad) };
@@ -109,7 +110,7 @@ function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
       const bas = performance.now(), { kod, stderr } = await calistir(motor === 'xsltproc' ? 'libxslt' : 'saxon', klasor);
       const ms = Math.round(performance.now() - bas), mesajlar = hatalariAyikla(stderr, klasor, adlar);
       if (kod !== 0) {
-        if (!mesajlar.some(m => m.tur === 'hata')) mesajlar.push({ tur: 'hata', dosya: null, satir: null, sutun: null, mesaj: `Dönüşüm başarısız (kod ${kod})` });
+        if (!mesajlar.some(m => m.tur === 'hata')) mesajlar.push({ tur: 'hata', dosya: null, satir: null, sutun: null, mesaj: cevir(dil, 'Dönüşüm başarısız (kod {0})', kod) });
         return { ok: false, mesajlar, ms };
       }
       const ham = await fs.readFile(path.join(klasor, 'cikti')), basi = ham.subarray(0, 3000).toString('latin1');
@@ -130,14 +131,15 @@ function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
   const yanit = (kod, govde, tur, ek) => new Response(govde, { status: kod, headers: { 'Content-Type': tur, 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...ek } });
   const json = (v, kod = 200) => yanit(kod, JSON.stringify(v), 'application/json; charset=utf-8');
 
-  async function yonlendir(m, yol, istek) {
+  async function yonlendir(m, yol, istek, dil) {
     const govde = async () => { const g = Buffer.from(await istek.arrayBuffer()); if (g.length > MAX_GOVDE) throw new Hata(413, 'Dosya çok büyük (en fazla 60 MB)'); return g; };
     const sonrasi = on => yol.startsWith(on) ? yol.slice(on.length) : null;
     let ad;
     if (yol === '/api/durum') return json({ saxon: await varMi(python) });
     if (yol === '/api/dosyalar' && m === 'GET') return json(await listele());
-    if (yol === '/api/donustur' && m === 'POST') return json(await donustur(JSON.parse(await govde())));
+    if (yol === '/api/donustur' && m === 'POST') return json(await donustur(JSON.parse(await govde()), dil));
     if (yol === '/api/zip' && m === 'POST') return json(await ziptenAl(await govde()));
+    if ((ad = sonrasi('/api/dil/')) !== null && m === 'POST' && Object.hasOwn(DILLER, ad)) { dilSecildi(ad); return json({}); }
     if ((ad = sonrasi('/api/yeni/')) !== null && m === 'POST') return json({ ad: await yeniYaz(ad, await govde()) });
     if ((ad = sonrasi('/api/dosya/')) !== null) {
       ad = temizAd(ad);
@@ -166,13 +168,14 @@ function arkaucOlustur({ web, dosyalar, python, betik, copeAt, pdfKaydet }) {
   }
 
   return async istek => {
+    let dil = istek.headers.get('X-Dil'); if (!Object.hasOwn(DILLER, dil)) dil = 'tr';
     try {
       const u = new URL(istek.url);
       if (u.host !== 'app' || (istek.method !== 'GET' && istek.headers.get('X-Arac-Kutusu') !== '1')) throw new Hata(403, 'İzin yok');
-      return await yonlendir(istek.method, decodeURIComponent(u.pathname), istek);
+      return await yonlendir(istek.method, decodeURIComponent(u.pathname), istek, dil);
     } catch (e) {
       if (!(e instanceof Hata)) console.error(e);
-      return json({ hata: e instanceof Hata ? e.message : 'Beklenmeyen hata: ' + e.message }, e.kod >= 400 ? e.kod : 500);
+      return json({ hata: e instanceof Hata ? cevir(dil, e.message, ...e.deger) : cevir(dil, 'Beklenmeyen hata: {0}', e.message) }, e.kod >= 400 ? e.kod : 500);
     }
   };
 }
