@@ -63,11 +63,18 @@ async function pdfKaydet(adres, ad) {
 
 function pencereAc() {
   pencere = new BrowserWindow({
-    width: 1440, height: 900, minWidth: 820, minHeight: 520, title: 'Convert2Gether',
+    width: 1440, height: 900, minWidth: 820, minHeight: 520, title: 'Convert2Gether', show: false,
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#12171e' : '#ffffff',
     webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
   });
   const w = pencere.webContents;
+  pencere.once('ready-to-show', () => pencere.show());
+  // Pencere çerçevesi ve arka planı seçilen temaya uyar.
+  w.on('did-change-theme-color', (e, renk) => {
+    const m = /^#(..)(..)(..)/.exec(renk || ''); if (!m) return;
+    nativeTheme.themeSource = m.slice(1).reduce((t, x) => t + parseInt(x, 16), 0) < 384 ? 'dark' : 'light';
+    pencere.setBackgroundColor(renk);
+  });
   w.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.on('will-navigate', e => { if (!e.url.startsWith(ADRES)) e.preventDefault(); });
   // Kaydedilmemiş değişiklik varken pencere kapanır ya da modül değişirse sorar.

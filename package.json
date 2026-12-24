@@ -1,7 +1,7 @@
 {
   "name": "convert2gether",
   "productName": "Convert2Gether",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "JSON ve UBL XML/XSLT araçları",
   "author": "Convert2Gether",
   "private": true,
@@ -12,25 +12,67 @@
     "mac": "electron-builder --mac --arm64",
     "win": "electron-builder --win --x64"
   },
-  "dependencies": { "fflate": "0.8.4" },
-  "devDependencies": { "electron": "45.8.2", "electron-builder": "26.18.0" },
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
   "build": {
     "appId": "app.convert2gether",
     "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
-    "files": ["ana.js", "arkauc.js", "web/**", "ornekler/**"],
-    "extraResources": [{ "from": "donustur.py", "to": "donustur.py" }],
-    "electronLanguages": ["tr", "en", "en-US"],
-    "electronFuses": { "runAsNode": false, "enableNodeOptionsEnvironmentVariable": false, "enableNodeCliInspectArguments": false, "onlyLoadAppFromAsar": true },
+    "files": [
+      "ana.js",
+      "arkauc.js",
+      "web/**",
+      "ornekler/**"
+    ],
+    "extraResources": [
+      {
+        "from": "donustur.py",
+        "to": "donustur.py"
+      }
+    ],
+    "electronLanguages": [
+      "tr",
+      "en",
+      "en-US"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true
+    },
     "mac": {
-      "target": ["dmg"],
+      "target": [
+        "dmg"
+      ],
       "category": "public.app-category.developer-tools",
       "identity": "-",
-      "extraResources": [{ "from": "motor/mac-${arch}", "to": "python" }]
+      "extraResources": [
+        {
+          "from": "motor/mac-${arch}",
+          "to": "python"
+        }
+      ]
     },
     "win": {
-      "target": ["nsis"],
-      "extraResources": [{ "from": "motor/win-${arch}", "to": "python" }]
+      "target": [
+        "nsis"
+      ],
+      "extraResources": [
+        {
+          "from": "motor/win-${arch}",
+          "to": "python"
+        }
+      ]
     },
-    "nsis": { "oneClick": true, "perMachine": false, "shortcutName": "Convert2Gether" }
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "shortcutName": "Convert2Gether"
+    }
   }
 }

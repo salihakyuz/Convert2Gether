@@ -14,8 +14,8 @@
 
 | Sistem | Dosya |
 |---|---|
-| Windows (64 bit) | [Convert2Gether-1.0.0-win-x64.exe](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.0/Convert2Gether-1.0.0-win-x64.exe) |
-| Mac (Apple çipli, macOS 13+) | [Convert2Gether-1.0.0-mac-arm64.dmg](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.0/Convert2Gether-1.0.0-mac-arm64.dmg) |
+| Windows (64 bit) | [Convert2Gether-1.0.1-win-x64.exe](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.1/Convert2Gether-1.0.1-win-x64.exe) |
+| Mac (Apple çipli, macOS 13+) | [Convert2Gether-1.0.1-mac-arm64.dmg](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.1/Convert2Gether-1.0.1-mac-arm64.dmg) |
 
 Python, Java veya başka bir program kurmak gerekmez.
 
@@ -42,9 +42,15 @@ Uyarı yalnızca ilk açılışta çıkar; sebebi uygulamanın ücretli bir sert
 **JSON modülü**
 - JSON'u açılıp kapanan ağaç olarak gösterir, düzenli halini kopyalar veya indirir
 
+**Temalar:** Sağ üstteki **Tema** düğmesinden Açık, Koyu, Mor veya Kahverengi seçilir. Son seçtiğin tema hatırlanır.
+
 | XSLT düzenleme (koyu tema) | JSON |
 |---|---|
 | ![XSLT düzenleme](docs/xslt.png) | ![JSON görüntüleme](docs/json.png) |
+
+| Mor tema | Kahverengi tema |
+|---|---|
+| ![Mor tema](docs/mor.png) | ![Kahverengi tema](docs/kahverengi.png) |
 
 ### Nasıl çalışır?
 
@@ -71,8 +77,8 @@ npm run win       # dist/ altına .exe
 
 | System | File |
 |---|---|
-| Windows (64-bit) | [Convert2Gether-1.0.0-win-x64.exe](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.0/Convert2Gether-1.0.0-win-x64.exe) |
-| Mac (Apple silicon, macOS 13+) | [Convert2Gether-1.0.0-mac-arm64.dmg](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.0/Convert2Gether-1.0.0-mac-arm64.dmg) |
+| Windows (64-bit) | [Convert2Gether-1.0.1-win-x64.exe](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.1/Convert2Gether-1.0.1-win-x64.exe) |
+| Mac (Apple silicon, macOS 13+) | [Convert2Gether-1.0.1-mac-arm64.dmg](https://github.com/salihakyuz/Convert2Gether/releases/download/v1.0.1/Convert2Gether-1.0.1-mac-arm64.dmg) |
 
 You don't need to install Python, Java or anything else. The interface is in Turkish.
 
@@ -98,6 +104,8 @@ The warning appears only the first time, because the app is not signed with a pa
 
 **JSON module**
 - Shows JSON as a collapsible tree, and copies or downloads the formatted version
+
+**Themes:** Pick Açık (Light), Koyu (Dark), Mor (Purple) or Kahverengi (Brown) from the **Tema** button at the top right. The app remembers your last choice.
 
 ### How it works
 
